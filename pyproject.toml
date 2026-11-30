@@ -20,6 +20,7 @@ dependencies = [
     "pyyaml",
     "typer",
     "tenacity",
+    'torch'
 ]
 
 [project.optional-dependencies]
@@ -97,3 +98,11 @@ markers = [
     "needs_llm: marks tests that require active LLM API credentials",
     "needs_model: downloads a Hugging Face model (skipped in CI with -m \"not needs_model\")",
 ]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

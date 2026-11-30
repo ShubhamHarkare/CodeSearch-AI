@@ -1,0 +1,33 @@
+{
+  "mode": "hit",
+  "concurrency": 50,
+  "url": "http://localhost:8000",
+  "summary": {
+    "requests": 2000,
+    "ok": 2000,
+    "errors": 0,
+    "status_counts": {
+      "200": 2000
+    },
+    "wall_s": 9.632,
+    "throughput_rps": 207.64,
+    "latency_ms": {
+      "p50": 151.9,
+      "p90": 537.2,
+      "p99": 1155.3,
+      "max": 1662.6,
+      "mean": 234.0
+    },
+    "cache_tiers": {
+      "exact": 2000
+    }
+  },
+  "versions": {
+    "prompt_version": "3",
+    "index_version": "ac462615f149"
+  },
+  "git_sha": "9e468c2",
+  "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.13.5",
+  "at": "2026-11-30T06:18:59+00:00"
+}
