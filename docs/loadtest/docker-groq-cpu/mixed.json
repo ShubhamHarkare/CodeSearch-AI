@@ -1,0 +1,54 @@
+{
+  "mode": "mixed",
+  "concurrency": 4,
+  "url": "http://localhost:8000",
+  "summary": {
+    "requests": 8,
+    "ok": 7,
+    "errors": 1,
+    "status_counts": {
+      "200": 7,
+      "429": 1
+    },
+    "wall_s": 4.324,
+    "throughput_rps": 1.62,
+    "latency_ms": {
+      "p50": 2907.7,
+      "p90": 2910.4,
+      "p99": 2910.4,
+      "max": 2910.4,
+      "mean": 2267.9
+    },
+    "cache_tiers": {
+      "generated": 7
+    }
+  },
+  "hit_during_miss": {
+    "requests": 462,
+    "ok": 462,
+    "errors": 0,
+    "status_counts": {
+      "200": 462
+    },
+    "wall_s": 4.324,
+    "throughput_rps": 106.84,
+    "latency_ms": {
+      "p50": 9.2,
+      "p90": 12.6,
+      "p99": 1513.2,
+      "max": 2178.6,
+      "mean": 46.7
+    },
+    "cache_tiers": {
+      "exact": 462
+    }
+  },
+  "versions": {
+    "prompt_version": "3",
+    "index_version": "ac462615f149"
+  },
+  "git_sha": "9e468c2",
+  "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.13.5",
+  "at": "2026-11-30T06:19:06+00:00"
+}

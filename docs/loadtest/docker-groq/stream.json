@@ -1,0 +1,39 @@
+{
+  "mode": "stream",
+  "concurrency": 1,
+  "url": "http://localhost:8000",
+  "summary": {
+    "requests": 10,
+    "ok": 6,
+    "errors": 4,
+    "status_counts": {
+      "200": 10
+    },
+    "wall_s": 5.182,
+    "throughput_rps": 1.16,
+    "latency_ms": {
+      "p50": 671.1,
+      "p90": 1233.2,
+      "p99": 1233.2,
+      "max": 1233.2,
+      "mean": 760.3
+    },
+    "cache_tiers": {
+      "generated": 6
+    },
+    "ttft_ms": {
+      "p50": 373.6,
+      "p90": 580.7,
+      "max": 580.7
+    },
+    "failed_streams": 4
+  },
+  "versions": {
+    "prompt_version": "3",
+    "index_version": "ac462615f149"
+  },
+  "git_sha": "6cae529",
+  "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.13.5",
+  "at": "2026-11-24T00:21:43+00:00"
+}
