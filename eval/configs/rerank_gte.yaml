@@ -1,0 +1,11 @@
+# Same candidate pool as dense_rerank (dense top-30); only the reranker changes.
+# gte-reranker-modernbert-base: ~150M params, ModernBERT, trained on broader
+# (incl. technical) data than ms-marco. Needs transformers >= 4.48.
+name: rerank_gte
+description: dense top-30 + gte-reranker-modernbert-base
+overrides:
+  retrieval:
+    mode: dense
+    dense_k: 30
+    reranker_model: Alibaba-NLP/gte-reranker-modernbert-base
+    rerank_top_n: 10

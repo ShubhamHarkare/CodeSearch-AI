@@ -1,4 +1,4 @@
-# v2 chunking, BM25 top-20 + dense top-20 fused with Reciprocal Rank Fusion (k=60), no reranker.
+ # v2 chunking, BM25 top-20 + dense top-20 fused with Reciprocal Rank Fusion (k=60), no reranker.
 # The metrics only look at the first 10 fused results.
 name: hybrid
 description: v2 chunking + BM25/dense fused with RRF
