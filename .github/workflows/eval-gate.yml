@@ -10,7 +10,7 @@
 # changed chunks: usually 0, so the step takes seconds. The bge model is cached too.
 #
 # To accept a deliberate change in the numbers: run the eval locally, then
-#   uv run python -m eval.compare results/dense.json --update-baseline
+#   uv run python -m eval.compare results/rerank_gte_k10.json --update-baseline
 # and commit eval/baseline.json with the change.
 name: eval-gate
 
@@ -85,13 +85,13 @@ jobs:
         run: uv run codesearch ingest
 
       - name: Run the golden-set eval (dense, the default config)
-        run: uv run python -m eval.run_eval eval/configs/dense.yaml --no-mlflow
+        run: uv run python -m eval.run_eval eval/configs/rerank_gte_k10.yaml --no-mlflow
 
       - name: Compare with the baseline
         id: gate
         run: |
           set +e
-          uv run python -m eval.compare results/dense.json --report results/gate.md
+          uv run python -m eval.compare results/rerank_gte_k10.json --report results/gate.md
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           exit 0
 

@@ -186,7 +186,8 @@ def run_with(tmp_path: Path, retriever: Any, threshold: float = 0.6, extra: str 
         encoding="utf-8",
     )
     settings = Settings(_env_file=None).with_overrides(  # type: ignore[call-arg]
-        index={"index_dir": tmp_path / "no-index", "embedding_model": "hash"}
+        index={"index_dir": tmp_path / "no-index", "embedding_model": "hash"},
+        retrieval={"reranker_model": None},  # configs opt in; the app default would rerank
     )
     return run(
         cfg,
@@ -283,7 +284,8 @@ def test_rerank_scores_are_used_for_the_gate_after_reranking(tmp_path: Path) -> 
         encoding="utf-8",
     )
     settings = Settings(_env_file=None).with_overrides(  # type: ignore[call-arg]
-        index={"index_dir": tmp_path / "no-index", "embedding_model": "hash"}
+        index={"index_dir": tmp_path / "no-index", "embedding_model": "hash"},
+        retrieval={"reranker_model": None},  # configs opt in; the app default would rerank
     )
     result = run(
         cfg,

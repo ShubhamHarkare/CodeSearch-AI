@@ -115,7 +115,8 @@ ANSWERS = {
 
 def fresh_settings(tmp_path: Path) -> Settings:
     return Settings(_env_file=None).with_overrides(  # type: ignore[call-arg]
-        index={"index_dir": tmp_path / "no-index", "embedding_model": "hash"}
+        index={"index_dir": tmp_path / "no-index", "embedding_model": "hash"},
+        retrieval={"reranker_model": None},  # configs opt in; the app default would rerank
     )
 
 

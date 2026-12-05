@@ -10,3 +10,4 @@ overrides:
     rrf_k: 60
     reranker_model: cross-encoder/ms-marco-MiniLM-L-6-v2
     rerank_top_n: 10
+    abstain_threshold: 0.755  # kept at the dense threshold, as in the README table

@@ -61,6 +61,8 @@ def settings(tmp_path: Path) -> Settings:
             "index_dir": tmp_path / "index",
             "embedding_model": "hash",
         },
+        # the app default reranks with a downloaded cross-encoder; tests stay offline
+        retrieval={"reranker_model": None},
         llm={"provider": "fake"},
     )
 

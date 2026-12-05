@@ -8,4 +8,5 @@ overrides:
     mode: dense
     dense_k: 10
     reranker_model: Alibaba-NLP/gte-reranker-modernbert-base
-    rerank_top_n: 10
+    rerank_top_n: 10          # keep 10 so R@5 / nDCG@10 are measurable (the app sends 3)
+    abstain_threshold: 0.8725 # tuned for gte rerank scores

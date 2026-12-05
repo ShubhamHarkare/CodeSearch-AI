@@ -5,3 +5,5 @@ overrides:
   retrieval:
     mode: dense
     dense_k: 10
+    reranker_model: null      # pinned: stays a pure-dense row even though the app default reranks
+    abstain_threshold: 0.755  # the threshold tuned for dense cosine scores

@@ -16,7 +16,7 @@ ingest:
 	uv run codesearch ingest
 
 eval:
-	uv run python -m eval.run_eval eval/configs/dense.yaml
+	uv run python -m eval.run_eval eval/configs/rerank_gte_k10.yaml
 
 # Every config, then the README table. A failing config is reported and skipped, so one
 # bad model download doesn't stop the rest. v1.yaml needs its own index first:

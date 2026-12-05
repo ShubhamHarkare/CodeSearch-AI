@@ -28,7 +28,18 @@ START = "<!-- ablation:start -->"
 END = "<!-- ablation:end -->"
 
 # Rows in reading order: baseline, single retrievers, fusion, rerankers.
-ORDER = ["v1", "bm25", "dense", "hybrid", "dense_rerank", "hybrid_rerank", "hybrid_rerank_bge"]
+ORDER = [
+    "v1",
+    "bm25",
+    "dense",
+    "hybrid",
+    "dense_rerank",
+    "hybrid_rerank",
+    "hybrid_rerank_bge",
+    "rerank_gte",
+    "rerank_gte_k20",
+    "rerank_gte_k10",
+]
 
 # (header, metric key)
 COLUMNS: list[tuple[str, str]] = [
@@ -128,7 +139,7 @@ def main(
     write: Annotated[
         Path | None, typer.Option("--write", help="Replace the table in this file.")
     ] = None,
-    default: Annotated[str, typer.Option(help="Config to mark as the default.")] = "dense",
+    default: Annotated[str, typer.Option(help="Config to mark as the default.")] = "rerank_gte_k10",
 ) -> None:
     results = load_results()
     if not results:
