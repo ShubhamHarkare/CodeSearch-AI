@@ -14,11 +14,13 @@ and it declines without calling the model.
 ## What it does
 
 - **Retrieves from 4,858 heading-aware chunks** of react.dev, embedded with
-  `bge-small-en-v1.5`. Dense, BM25, hybrid (RRF) and two cross-encoder rerankers are
-  implemented and compared on a golden set; dense won and is the default.
+  `bge-small-en-v1.5`. Dense, BM25, hybrid (RRF) and four cross-encoder rerankers are
+  implemented and compared on a golden set. The default is dense top-10 reranked by
+  `gte-reranker-modernbert-base`: the right section reaches the 3 excerpts the LLM sees
+  for 65% of questions, up from 55% with dense alone.
 - **Abstains on off-topic questions.** If the best retrieval score is below a threshold it
   answers "I don't know" without calling the LLM: 92% of out-of-scope questions are
-  declined, at the cost of declining 13% of answerable ones.
+  declined, at the cost of declining 2% of answerable ones (13% before the reranker).
 - **Cites real sources.** Invalid `[n]` markers are stripped; every kept marker maps to a
   react.dev URL.
 - **Handles follow-ups.** "what about objects?" is rewritten into a standalone question
@@ -63,8 +65,8 @@ flowchart TD
     API --> C[Condense follow-up]
     C --> K{Exact cache}
     K -.->|hit| OUT[Response]
-    K -->|miss| R[Retrieve: dense bge-small, Chroma]
-    R --> RR[Rerank / keep top 3]
+    K -->|miss| R[Retrieve: dense bge-small top 10, Chroma]
+    R --> RR[Rerank: gte-modernbert, keep top 3]
     RR --> A{Top score below threshold?}
     A -.->|yes: I don't know, no LLM call| OUT
     A -->|no| S{Semantic cache}
@@ -93,20 +95,29 @@ Ablation on 79 hand-written questions: 55 answerable from the docs and 24 that a
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | v1 | v1 chunking (headings, then 1,000-char recursive split, 150 overlap) + dense top-10 | 0.330 | 0.648 | 0.556 | 0.569 | 0.873 | 0.705 | 0.745 | 0.833 | 0.109 |
 | bm25 | v2 chunking + BM25 top-10 | 0.188 | 0.479 | 0.379 | 0.405 | 0.836 | 0.642 | 0.567 | n/a | n/a |
-| **dense** (default) | v2 chunking + dense top-10 | **0.345** | 0.673 | **0.574** | **0.585** | 0.982 | **0.784** | 0.752 | **0.917** | 0.127 |
+| dense | v2 chunking + dense top-10 | 0.345 | 0.673 | 0.574 | 0.585 | 0.982 | 0.784 | 0.752 | **0.917** | 0.127 |
 | hybrid | v2 chunking + BM25/dense fused with RRF | 0.318 | 0.612 | 0.554 | 0.553 | 0.927 | 0.746 | **0.915** | **0.917** | 0.127 |
-| dense_rerank | dense top-30 candidates + cross-encoder rerank | 0.282 | **0.685** | 0.555 | 0.566 | 0.982 | 0.747 | 0.888 | 0.875 | 0.036 |
+| dense_rerank | dense top-30 candidates + cross-encoder rerank | 0.282 | 0.685 | 0.555 | 0.566 | 0.982 | 0.747 | 0.888 | 0.875 | 0.036 |
 | hybrid_rerank | hybrid RRF candidates + cross-encoder rerank | 0.282 | 0.636 | 0.540 | 0.557 | **1.000** | 0.729 | **0.915** | 0.875 | **0.018** |
 | hybrid_rerank_bge | hybrid RRF candidates + bge-reranker-base | 0.279 | 0.615 | 0.497 | 0.527 | 0.909 | 0.680 | **0.915** | 0.875 | 0.055 |
+| rerank_gte | dense top-30 + gte-reranker-modernbert-base | 0.364 | **0.748** | 0.636 | 0.642 | 0.964 | 0.802 | 0.897 | **0.917** | **0.018** |
+| rerank_gte_k20 | dense top-20 + gte-reranker-modernbert-base | 0.364 | 0.745 | 0.634 | **0.647** | 0.964 | 0.799 | 0.855 | **0.917** | **0.018** |
+| **rerank_gte_k10** (default) | dense top-10 + gte-reranker-modernbert-base | **0.400** | 0.715 | **0.644** | 0.625 | 0.982 | **0.823** | 0.752 | **0.917** | **0.018** |
 
 55 in-scope questions + 24 out-of-scope from `eval/golden.jsonl`. Best value per column in bold. n/a = not measured for that config.
 <!-- ablation:end -->
 
 What the table says, and how far to trust it:
 
-- **Dense beats hybrid and the rerankers on ranking** (R@1, MRR, nDCG). BM25 is weak on
-  paraphrased questions, and fusing it in widens the candidate pool but pushes the best
-  match down. The larger `bge-reranker-base` is worse than MiniLM on every ranking metric.
+- **Only one reranker beat plain dense, and it's the default now.** The ms-marco MiniLM
+  and `bge-reranker-base` cross-encoders ranked worse than dense alone. The ModernBERT
+  `gte-reranker-modernbert-base` ranks better on every section-level metric; the one that
+  matters most is R@3, since the LLM sees 3 excerpts: 0.548 with dense alone, 0.645 with
+  gte (about 5 more questions of 55). BM25 is weak on paraphrased questions, and fusing
+  it in widens the candidate pool but pushes the best match down.
+- **10 candidates are enough for the reranker.** Reranking dense's top 30, 20 or 10 gives
+  the same results within about one question, at a third of the cost for 10 (the
+  reranker runs once per candidate on the CPU).
 - **The candidate pool is not the bottleneck; ordering is.** Pool recall is ~0.9 with
   hybrid, but R@1 stays near 0.3: the right section is usually retrieved, not ranked first.
 - **These differences are small.** With 55 in-scope questions, one question moves MRR by
@@ -118,10 +129,13 @@ What the table says, and how far to trust it:
   page in the top 5 for 98% of questions vs 87% (6 more of 55), but section-level R@1,
   R@5 and MRR move by about one question. A likely reason: v2 starts every chunk with its
   "Page > Section" path, so the embedding knows which page it came from.
-- **Abstention numbers are optimistic.** The threshold (0.755) was tuned on the same 24
-  out-of-scope questions it is reported on, and the same value is applied to every row,
-  so v1 and the reranker rows sit at different operating points. Their
-  lower false-abstain rate is a lead to follow up, not a like-for-like win.
+- **The reranker's score is a better abstain signal.** At the same out-of-scope recall
+  (92%), gte wrongly refuses 1 answerable question of 55 instead of 7. Rerank scores are
+  on a different scale from cosine, so each kind gets its own threshold: 0.755 for dense
+  rows, 0.8725 for the gte rows (MiniLM and bge rows were scored at 0.755, so their
+  abstain columns are not like-for-like).
+- **Abstention numbers are optimistic.** Each threshold was tuned on the same 24
+  out-of-scope questions it is reported on; a held-out split is on the roadmap.
 
 Metrics: section-level recall@k, MRR and nDCG@10 against labelled section anchors, plus
 page-level hit@5 and MRR.
@@ -181,6 +195,27 @@ hosted Gemma endpoints were rate-limited by their shared pool).
 
 The point for the eval: a 5× bigger model looked fine when reading answers, and only the
 per-sentence check showed that its citations could not be trusted.
+
+### The reranker, end to end
+
+The same answer eval with gpt-oss-20b, before and after adding the gte reranker (dense
+top-10 → rerank → 3 excerpts, threshold 0.8725), all 79 questions:
+
+| | dense | dense + gte rerank |
+|---|---:|---:|
+| In-scope questions answered | 84% (46/55) | **96% (53/55)** |
+| Out-of-scope questions declined | 100% | **100%** |
+| Citation precision | 0.70 | 0.70 |
+| Answers citing a right page | 74% | 76% |
+| Sentences supported by some retrieved source | 21% | **26%** |
+| Sentences citing the wrong source | 11% | 19% |
+| Groundedness | 0.09 | 0.05 |
+| Latency p50 / p95 | 1.1 s / 1.8 s | 1.6 s / 3.3 s |
+
+Seven more answerable questions get an answer, with no out-of-scope leakage, for about
+0.5 s at p50. Groundedness doesn't move: more of the model's sentences are backed by the
+excerpts, but by a different one than they cite. Retrieval is no longer the bottleneck;
+gpt-oss's citation habit is (see above).
 
 ### Confidence
 

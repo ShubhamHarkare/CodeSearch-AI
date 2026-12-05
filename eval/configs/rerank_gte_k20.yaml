@@ -1,0 +1,11 @@
+# rerank_gte with 20 dense candidates instead of 30: about a third less rerank time.
+# gte-reranker-modernbert-base: ~150M params, ModernBERT, trained on broader
+# (incl. technical) data than ms-marco. Needs transformers >= 4.48.
+name: rerank_gte_k20
+description: dense top-20 + gte-reranker-modernbert-base
+overrides:
+  retrieval:
+    mode: dense
+    dense_k: 20
+    reranker_model: Alibaba-NLP/gte-reranker-modernbert-base
+    rerank_top_n: 10

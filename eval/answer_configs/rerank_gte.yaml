@@ -1,0 +1,12 @@
+# Answer eval for the gte reranker, set up the way it would ship: 3 chunks in the
+# prompt and the threshold the retrieval eval suggested for rerank scores.
+# Kept outside eval/configs/ so `make ablation` doesn't pick it up.
+name: rerank_gte_answers
+description: dense top-10 + gte-reranker-modernbert-base, top 3 to the LLM
+overrides:
+  retrieval:
+    mode: dense
+    dense_k: 10
+    reranker_model: Alibaba-NLP/gte-reranker-modernbert-base
+    rerank_top_n: 3
+    abstain_threshold: 0.8725

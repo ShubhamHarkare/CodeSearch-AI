@@ -33,9 +33,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 #    and keep working if Hugging Face is down. Must match codesearch/config.py.
 ARG EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
 ARG NLI_MODEL=cross-encoder/nli-deberta-v3-base
+ARG RERANKER_MODEL=Alibaba-NLP/gte-reranker-modernbert-base
 RUN .venv/bin/python -c "\
 from sentence_transformers import CrossEncoder, SentenceTransformer; \
-SentenceTransformer('${EMBEDDING_MODEL}'); CrossEncoder('${NLI_MODEL}')"
+SentenceTransformer('${EMBEDDING_MODEL}'); CrossEncoder('${NLI_MODEL}'); \
+CrossEncoder('${RERANKER_MODEL}')"
 
 # ---------------------------------------------------------------- runtime
 FROM python:3.13-slim AS runtime

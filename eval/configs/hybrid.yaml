@@ -8,3 +8,5 @@ overrides:
     bm25_k: 20
     dense_k: 20
     rrf_k: 60
+    reranker_model: null      # pinned: the app default reranks
+    abstain_threshold: 0.755  # the threshold tuned for dense cosine scores

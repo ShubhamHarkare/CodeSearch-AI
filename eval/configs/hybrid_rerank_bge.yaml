@@ -11,3 +11,4 @@ overrides:
     rrf_k: 60
     reranker_model: BAAI/bge-reranker-base
     rerank_top_n: 10
+    abstain_threshold: 0.755  # kept at the dense threshold, as in the README table

@@ -264,9 +264,18 @@ def test_empty_input_does_not_load_the_model(fake_st: type[FakeCrossEncoder]) ->
 
 
 def test_factory_builds_noop_when_no_model_is_set() -> None:
-    settings = Settings(_env_file=None)  # type: ignore[call-arg]
-    assert settings.retrieval.reranker_model is None
+    settings = Settings(_env_file=None).with_overrides(  # type: ignore[call-arg]
+        retrieval={"reranker_model": None}
+    )
     assert isinstance(build_reranker(settings), NoopReranker)
+
+
+def test_default_reranker_is_gte_modernbert() -> None:
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert settings.retrieval.reranker_model == "Alibaba-NLP/gte-reranker-modernbert-base"
+    reranker = build_reranker(settings)
+    assert isinstance(reranker, CrossEncoderReranker)
+    assert reranker._model is None  # loaded lazily: nothing is downloaded until first use
 
 
 def test_factory_builds_a_cross_encoder_for_a_model_name() -> None:

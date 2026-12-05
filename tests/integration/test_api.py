@@ -68,7 +68,7 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> tuple[Settings, IndexSnap
             "react_dev_repo": repo.url,
             "react_dev_sha": repo.head,
         },
-        retrieval={"mode": "dense", "dense_k": 10, "rerank_top_n": 5},
+        retrieval={"mode": "dense", "dense_k": 10, "rerank_top_n": 5, "reranker_model": None},
         llm={"provider": "fake"},
         cache={"enabled": False},
         explain={"trace_db": root / "traces.db", "groundedness": False},  # no NLI download

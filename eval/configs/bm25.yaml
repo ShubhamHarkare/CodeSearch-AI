@@ -5,3 +5,4 @@ overrides:
   retrieval:
     mode: bm25
     bm25_k: 10
+    reranker_model: null      # pinned: the app default reranks

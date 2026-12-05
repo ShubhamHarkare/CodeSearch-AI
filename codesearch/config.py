@@ -30,11 +30,11 @@ class RetrievalSettings(BaseModel):
     # ms-marco rerank both scored lower MRR on the golden set.
     mode: Literal["dense", "bm25", "hybrid"] = "dense"
     bm25_k: int = 20
-    dense_k: int = 20
+    dense_k: int = 10
     rrf_k: int = 60
-    reranker_model: str | None = None
+    reranker_model: str | None = "Alibaba-NLP/gte-reranker-modernbert-base"
     rerank_top_n: int = 3
-    abstain_threshold: float = 0.755
+    abstain_threshold: float = 0.8725
     history_turns: int = 3
 
 
